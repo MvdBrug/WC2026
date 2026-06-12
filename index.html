@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>World Cup Predictor – Navigator Gas</title>
+<link href="https://fonts.googleapis.com/css2?family=Blinker:wght@300;400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --darkest-blue: #282258;
+    --dark-blue:    #1c4483;
+    --mid-blue:     #0772b9;
+    --light-blue:   #2dabe2;
+    --teal:         #2dabc2;
+    --orange:       #c85037;
+    --green:        #009879;
+    --grey:         #646464;
+    --bg:           #f0f4f9;
+    --card:         #ffffff;
+    --shadow:       0 2px 12px rgba(28,68,131,0.10);
+    --shadow-lg:    0 6px 28px rgba(28,68,131,0.16);
+    --radius:       12px;
+    --gold:         #e8a020;
+    --silver:       #8098b0;
+    --bronze:       #b86840;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Blinker', sans-serif;
+    background: var(--bg);
+    color: var(--darkest-blue);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--darkest-blue);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .header-logo  { width: 32px; height: 32px; }
+  .header-title { font-size: 20px; font-weight: 700; color: #fff; }
+  .header-sub   { font-size: 12px; font-weight: 300; color: var(--light-blue); letter-spacing: 0.5px; }
+  .header-right { text-align: right; }
+  .header-updated { font-size: 11px; color: rgba(255,255,255,0.45); font-weight: 300; }
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; color: var(--green);
+    letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 2px;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.35)} }
+
+  /* ── MAIN ── */
+  .main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 70px; }
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.8px;
+    text-transform: uppercase; color: var(--mid-blue); margin-bottom: 14px;
+  }
+
+  /* ── PODIUM ── */
+  .podium-wrap {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 10px; margin-bottom: 36px;
+  }
+  .podium-slot { display: flex; flex-direction: column; align-items: center; gap: 8px; flex:1; max-width: 200px; }
+  .podium-avatar {
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; position: relative;
+  }
+  .podium-slot.p2 .podium-avatar { width:48px;height:48px;font-size:18px; }
+  .podium-slot.p1 .podium-avatar { width:66px;height:66px;font-size:24px; }
+  .podium-slot.p3 .podium-avatar { width:48px;height:48px;font-size:18px; }
+  .podium-crown { position:absolute; top:-15px; font-size:20px; }
+  .podium-name  { font-size:15px; font-weight:700; text-align:center; width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .podium-pts   { font-size:13px; font-weight:600; color:var(--mid-blue); }
+  .podium-block {
+    width:100%; border-radius:8px 8px 0 0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:700; color:rgba(255,255,255,0.85);
+  }
+  .podium-slot.p2 .podium-block { height:60px;  background: linear-gradient(160deg,#8098b0,#607a90); }
+  .podium-slot.p1 .podium-block { height:92px;  background: linear-gradient(160deg,#e8a020,#c07818); }
+  .podium-slot.p3 .podium-block { height:44px;  background: linear-gradient(160deg,#b86840,#905030); }
+
+  /* ── LEADERBOARD ── */
+  .lb-card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; margin-bottom:36px; }
+  .lb-row {
+    display: grid;
+    grid-template-columns: 48px 1fr 80px 72px 70px;
+    align-items: center; padding: 11px 20px;
+    border-bottom: 1px solid rgba(28,68,131,0.06);
+    transition: background 0.12s; gap: 4px;
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-row:not(.lb-header):hover { background: rgba(7,114,185,0.04); }
+  .lb-row.lb-header {
+    background: var(--darkest-blue); color: rgba(255,255,255,0.6);
+    font-size: 10px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase;
+    padding: 9px 20px;
+  }
+  .lb-rank { font-size:15px; font-weight:700; color:var(--mid-blue); text-align:center; }
+  .lb-rank.r1 { color:var(--gold); }
+  .lb-rank.r2 { color:var(--silver); }
+  .lb-rank.r3 { color:var(--bronze); }
+  .lb-name-wrap { display:flex; align-items:center; gap:10px; min-width:0; }
+  .lb-avatar {
+    width:34px; height:34px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700; color:#fff;
+  }
+  .lb-name { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-pts  { font-size:16px; font-weight:700; text-align:right; }
+  .lb-today { font-size:14px; font-weight:600; text-align:right; }
+  .lb-today.pos { color:var(--green); }
+  .lb-today.neg { color:var(--orange); }
+  .lb-today.zero{ color:var(--grey); opacity:.4; }
+  .lb-change { font-size:13px; font-weight:700; text-align:right; }
+  .lb-change.up   { color:var(--green); }
+  .lb-change.down { color:var(--orange); }
+  .lb-change.same { color:var(--grey); opacity:.35; }
+
+  /* ── CHART ── */
+  .chart-card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:24px 16px 16px; margin-bottom:36px; }
+  .chart-title { font-size:16px; font-weight:700; margin-bottom:3px; }
+  .chart-sub   { font-size:12px; font-weight:300; color:var(--grey); margin-bottom:20px; }
+  .chart-container { width:100%; height:300px; }
+
+  /* ── HOT/COLD ── */
+  .dz-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:12px; margin-bottom:36px; }
+  .dz-card { background:var(--card); border-radius:10px; box-shadow:var(--shadow); padding:16px; text-align:center; border-top:4px solid var(--mid-blue); }
+  .dz-card.dz-top    { border-top-color:var(--gold); }
+  .dz-card.dz-bottom { border-top-color:var(--orange); }
+  .dz-label { font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--grey); opacity:.6; margin-bottom:6px; }
+  .dz-name  { font-size:16px; font-weight:700; color:var(--darkest-blue); margin-bottom:2px; }
+  .dz-pts   { font-size:13px; font-weight:600; color:var(--mid-blue); }
+
+  /* ── STATE ── */
+  .state-msg { text-align:center; padding:80px 20px; color:var(--grey); }
+  .state-msg .icon { font-size:44px; margin-bottom:14px; }
+  .state-msg p { font-size:16px; }
+  .spinner {
+    width:36px; height:36px; border:3px solid rgba(7,114,185,0.2);
+    border-top-color:var(--mid-blue); border-radius:50%;
+    animation:spin 0.75s linear infinite; margin:0 auto 14px;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  /* ── TOOLTIP ── */
+  .chart-tooltip {
+    background: var(--darkest-blue); border-radius: 8px; padding: 10px 14px;
+    font-size: 12px; font-weight: 600; color: #fff; pointer-events: none;
+    position: absolute; white-space: nowrap; box-shadow: var(--shadow-lg);
+  }
+
+  @media(max-width:580px){
+    .lb-row{ grid-template-columns:36px 1fr 60px 54px; }
+    .lb-row > *:nth-child(5){ display:none; }
+    .podium-slot.p1 .podium-avatar{ width:56px;height:56px;font-size:20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <svg class="header-logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="16" cy="16" r="14" stroke="#2dabe2" stroke-width="2"/>
+      <circle cx="16" cy="16" r="6" fill="#2dabe2" opacity="0.25"/>
+      <line x1="16" y1="2"  x2="16" y2="8"  stroke="#2dabe2" stroke-width="2" stroke-linecap="round"/>
+      <line x1="16" y1="24" x2="16" y2="30" stroke="#2dabe2" stroke-width="2" stroke-linecap="round"/>
+      <line x1="2"  y1="16" x2="8"  y2="16" stroke="#2dabe2" stroke-width="2" stroke-linecap="round"/>
+      <line x1="24" y1="16" x2="30" y2="16" stroke="#2dabe2" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="16" cy="16" r="3" fill="#fff"/>
+    </svg>
+    <div>
+      <div class="header-title">World Cup Predictor</div>
+      <div class="header-sub">Navigator Gas · 2026</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge" id="live-badge" style="display:none">
+      <div class="live-dot"></div>LIVE
+    </div>
+    <div class="header-updated" id="last-updated"></div>
+  </div>
+</header>
+
+<main class="main" id="app-root">
+  <div class="state-msg"><div class="spinner"></div><p>Loading standings…</p></div>
+</main>
+
+<script>
+// ── COLOUR PALETTE (Navigator Gas) ──
+const PALETTE = [
+  '#0772b9','#1c4483','#2dabc2','#009879','#c85037',
+  '#e8a020','#282258','#8098b0','#009fe3','#b86840',
+  '#5b8dd9','#c25090','#70b050','#d07030','#7050b0',
+  '#30a0b0','#d04050','#90b030','#b07040','#5080c0'
+];
+
+function initials(name) {
+  return name.split(/\s+/).map(w => w[0] || '').join('').toUpperCase().slice(0,2) || '?';
+}
+
+// ── FETCH DATA from data/scores.json ──
+async function fetchScores() {
+  const res = await fetch(`data/scores.json?t=${Date.now()}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+// ── BUILD CHART DATA from history ──
+function buildChartData(history, names) {
+  return history.map(h => {
+    const point = { date: h.date.slice(5) }; // MM-DD
+    names.forEach(n => { point[n] = h.scores[n] || 0; });
+    return point;
+  });
+}
+
+// ── SVG LINE CHART ──
+function drawChart(container, chartData, names, colourMap) {
+  if (!chartData || chartData.length < 2) {
+    container.innerHTML = `<div style="text-align:center;padding:40px 20px;color:#8098b0;font-size:14px;">Not enough days of data yet — check back tomorrow!</div>`;
+    return;
+  }
+
+  const W = container.clientWidth || 700;
+  const H = 290;
+  const PAD = { top: 16, right: 16, bottom: 38, left: 46 };
+  const cW = W - PAD.left - PAD.right;
+  const cH = H - PAD.top - PAD.bottom;
+
+  let maxVal = 0;
+  names.forEach(n => chartData.forEach(d => { if ((d[n]||0) > maxVal) maxVal = d[n]; }));
+  maxVal = Math.ceil(maxVal * 1.1) || 10;
+
+  const xScale = i  => PAD.left + (chartData.length > 1 ? (i / (chartData.length - 1)) * cW : cW / 2);
+  const yScale = v  => PAD.top + cH - (v / maxVal) * cH;
+
+  let svg = `<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+
+  // Horizontal grid
+  for (let i = 0; i <= 4; i++) {
+    const y   = PAD.top + (i / 4) * cH;
+    const val = Math.round(maxVal * (1 - i / 4));
+    svg += `<line x1="${PAD.left}" y1="${y}" x2="${W-PAD.right}" y2="${y}" stroke="rgba(28,68,131,0.07)" stroke-width="1"/>`;
+    svg += `<text x="${PAD.left-6}" y="${y+4}" text-anchor="end" font-family="Blinker,sans-serif" font-size="11" fill="#8098b0">${val}</text>`;
+  }
+
+  // X labels
+  const step = Math.max(1, Math.ceil(chartData.length / 10));
+  chartData.forEach((d, i) => {
+    if (i % step === 0 || i === chartData.length - 1) {
+      svg += `<text x="${xScale(i)}" y="${H-6}" text-anchor="middle" font-family="Blinker,sans-serif" font-size="11" fill="#8098b0">${d.date}</text>`;
+    }
+  });
+
+  // Lines
+  names.forEach(n => {
+    const col = colourMap[n];
+    const pts = chartData.map((d,i) => `${xScale(i)},${yScale(d[n]||0)}`).join(' ');
+    svg += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>`;
+    // Dot at last point
+    const lx = xScale(chartData.length - 1);
+    const ly = yScale(chartData[chartData.length-1][n] || 0);
+    svg += `<circle cx="${lx}" cy="${ly}" r="4" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+  });
+
+  svg += `</svg>`;
+  container.innerHTML = svg;
+}
+
+// ── RENDER ──
+function render(data) {
+  const root = document.getElementById('app-root');
+  const participants = data.participants || [];
+  const history      = data.history      || [];
+
+  if (!participants.length) {
+    root.innerHTML = `<div class="state-msg"><div class="icon">📭</div><p>No data yet — scores will appear after the first scrape.</p></div>`;
+    return;
+  }
+
+  // Colour map
+  const names = participants.map(p => p.name);
+  const colourMap = {};
+  names.forEach((n, i) => { colourMap[n] = PALETTE[i % PALETTE.length]; });
+
+  // Podium (order: 2nd left, 1st centre, 3rd right)
+  const sorted = [...participants].sort((a,b) => a.rank - b.rank);
+  const podiumOrder = [sorted[1], sorted[0], sorted[2]].filter(Boolean);
+  const podiumClass = { 1:'p1', 2:'p2', 3:'p3' };
+
+  let html = '';
+
+  // ── PODIUM ──
+  if (sorted.length >= 2) {
+    html += `<p class="section-label">Top Standings</p><div class="podium-wrap">`;
+    podiumOrder.forEach(p => {
+      html += `
+        <div class="podium-slot ${podiumClass[p.rank] || ''}">
+          <div class="podium-avatar" style="background:${colourMap[p.name]}">
+            ${p.rank === 1 ? '<span class="podium-crown">👑</span>' : ''}
+            ${initials(p.name)}
+          </div>
+          <div class="podium-name">${p.name}</div>
+          <div class="podium-pts">${p.total} pts</div>
+          <div class="podium-block">${p.rank}</div>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // ── LEADERBOARD ──
+  html += `<p class="section-label">Full Leaderboard</p><div class="lb-card">`;
+  html += `
+    <div class="lb-row lb-header">
+      <div style="text-align:center">#</div>
+      <div>Participant</div>
+      <div style="text-align:right">Total</div>
+      <div style="text-align:right">Today</div>
+      <div style="text-align:right">Move</div>
+    </div>`;
+
+  sorted.forEach(p => {
+    const rc = p.rank <= 3 ? `r${p.rank}` : '';
+    const tc = p.todayPts > 0 ? 'pos' : p.todayPts < 0 ? 'neg' : 'zero';
+    const ts = p.todayPts > 0 ? `+${p.todayPts}` : String(p.todayPts);
+    const ch = p.rankChange > 0
+      ? `<span class="lb-change up">▲ ${p.rankChange}</span>`
+      : p.rankChange < 0
+      ? `<span class="lb-change down">▼ ${Math.abs(p.rankChange)}</span>`
+      : `<span class="lb-change same">–</span>`;
+
+    html += `
+      <div class="lb-row">
+        <div class="lb-rank ${rc}">${p.rank}</div>
+        <div class="lb-name-wrap">
+          <div class="lb-avatar" style="background:${colourMap[p.name]}">${initials(p.name)}</div>
+          <div class="lb-name">${p.name}</div>
+        </div>
+        <div class="lb-pts">${p.total}</div>
+        <div class="lb-today ${tc}">${ts}</div>
+        ${ch}
+      </div>`;
+  });
+  html += `</div>`;
+
+  // ── CHART ──
+  if (history.length >= 2) {
+    html += `
+      <p class="section-label">Points Race</p>
+      <div class="chart-card">
+        <div class="chart-title">Cumulative Points Over Time</div>
+        <div class="chart-sub">Who's on a streak, who's fallen behind</div>
+        <div class="chart-container" id="chart-mount"></div>
+      </div>`;
+  }
+
+  // ── HOT / COLD ──
+  const top3    = sorted.slice(0,3);
+  const bottom3 = sorted.slice(-3).reverse();
+  html += `<p class="section-label">Hot &amp; Cold</p><div class="dz-grid">`;
+  top3.forEach(p => { html += `
+    <div class="dz-card dz-top">
+      <div class="dz-label">🔥 Leader</div>
+      <div class="dz-name">${p.name}</div>
+      <div class="dz-pts">${p.total} pts · #${p.rank}</div>
+    </div>`; });
+  bottom3.forEach(p => { html += `
+    <div class="dz-card dz-bottom">
+      <div class="dz-label">❄️ Danger Zone</div>
+      <div class="dz-name">${p.name}</div>
+      <div class="dz-pts">${p.total} pts · #${p.rank}</div>
+    </div>`; });
+  html += `</div>`;
+
+  root.innerHTML = html;
+
+  // Draw chart after DOM update
+  if (history.length >= 2) {
+    const chartData = buildChartData(history, names);
+    drawChart(document.getElementById('chart-mount'), chartData, names, colourMap);
+  }
+
+  // Header badges
+  document.getElementById('live-badge').style.display = 'inline-flex';
+  if (data.updatedAt) {
+    const d = new Date(data.updatedAt);
+    document.getElementById('last-updated').textContent =
+      `Updated ${d.toLocaleDateString('en-GB', {day:'numeric',month:'short'})} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} UTC`;
+  }
+}
+
+// ── INIT ──
+async function init() {
+  try {
+    const data = await fetchScores();
+    render(data);
+  } catch (err) {
+    document.getElementById('app-root').innerHTML = `
+      <div class="state-msg">
+        <div class="icon">⚠️</div>
+        <p>Could not load scores.</p>
+        <p style="font-size:13px;margin-top:8px;opacity:0.6">${err.message}</p>
+        <p style="font-size:12px;margin-top:6px;opacity:0.5">
+          If this is a fresh repo, the first scrape hasn't run yet.<br>
+          Trigger it manually in GitHub Actions → "Scrape Kicktipp Scores" → Run workflow.
+        </p>
+      </div>`;
+  }
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
